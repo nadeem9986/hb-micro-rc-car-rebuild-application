@@ -1,0 +1,32 @@
+# Gradle / Android Studio / Build outputs
+/android-app/.gradle/
+/android-app/build/
+/android-app/app/build/
+/android-app/local.properties
+/android-app/keystore.properties
+.idea/
+*.iml
+
+# Release binaries & signing secrets (never commit keystores or store credentials)
+/release/*.jks
+/release/*.aab
+/release/*.apk
+/release/KEYSTORE_CREDENTIALS.txt
+*.keystore
+*.jks
+*.apk
+*.aab
+*.idsig
+
+# Legacy decompilation & local scratch tools
+/apktool_out/
+/build/
+/tools/
+/scripts/
+/ZDFcar.apk
+/jadx_out/
+/apk_analysis/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
+  <title>Micro Drift</title>
+  <link rel="stylesheet" href="cockpit.css" />
+</head>
+<body>
+  <div id="app" class="cockpit-root">
+    <div class="cockpit-shell">
+      <header class="topbar">
+        <div class="tb-left">
+          <div class="brand-pill">MICRO DRIFT</div>
+          <button id="btn-ble" type="button" class="ble-pill is-off">
+            <span class="ble-dot"></span>
+            <span id="ble-label">Connect</span>
+          </button>
+        </div>
+        <div class="tb-center">
+          <button id="btn-light" type="button" class="act-pill is-light-on">Lights: All</button>
+          <button id="btn-cruise" type="button" class="act-pill">Cruise</button>
+          <button id="btn-speed" type="button" class="act-pill is-speed spd-3">SPD: HIGH</button>
+          <button id="btn-mode" type="button" class="act-pill">Mode: Stick</button>
+          <button id="btn-swap" type="button" class="act-pill">Swap</button>
+          <button id="btn-tune" type="button" class="act-pill">Tune</button>
+        </div>
+        <div class="tb-right">
+          <button id="btn-help" type="button" class="icon-btn" aria-label="Help and Privacy">?</button>
+          <button id="btn-exit" type="button" class="icon-btn is-exit">Exit</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="drive-grid">
+          <section id="left-card" class="pad-card"></section>
+          <section class="car-stage-card">
+            <div id="car-arena" class="car-arena">
+              <canvas id="road-canvas" class="road-canvas"></canvas>
+              <div id="car-wrap" class="car-wrap car-r35">
+                <div id="beam-l" class="car-beam is-left is-hl-on"></div>
+                <div id="beam-r" class="car-beam is-right is-hl-on"></div>
+                <div id="wheel-fl" class="car-wheel is-fl"></div>
+                <div id="wheel-fr" class="car-wheel is-fr"></div>
+                <div class="car-wheel is-rl"></div>
+                <div class="car-wheel is-rr"></div>
+                <img id="car-img" class="car-svg" src="car_r35.png" alt="" draggable="false" />
+                <div id="hl-l" class="car-hl is-left is-hl-on"></div>
+                <div id="hl-r" class="car-hl is-right is-hl-on"></div>
+                <div id="tl-l" class="car-tl is-left is-tl-on"></div>
+                <div id="tl-r" class="car-tl is-right is-tl-on"></div>
+                <div id="tl-bar" class="car-tl-bar is-tl-on"></div>
+                <div id="tail-glow" class="car-tail-glow is-tl-on"></div>
+              </div>
+            </div>
+          </section>
+          <section id="right-card" class="pad-card"></section>
+        </div>
+      </main>
+    </div>
+
+    <!-- BLE Devices Modal -->
+    <div id="modal-ble" class="modal-mask is-hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span>Bluetooth Devices</span>
+          <div class="modal-head-actions">
+            <button id="btn-scan" type="button" class="modal-btn">Scan</button>
+            <button id="btn-ble-close" type="button" class="modal-close">&times;</button>
+          </div>
+        </div>
+        <div id="device-list" class="device-scroll"></div>
+        <div id="device-empty" class="empty-list">Scanning for HB TOYS64...</div>
+      </div>
+    </div>
+
+    <!-- Drive Tuning Modal -->
+    <div id="modal-tune" class="modal-mask is-hidden">
+      <div class="modal-card tune-card">
+        <div class="modal-head">
+          <span>Drive Tuning</span>
+          <button id="btn-tune-close" type="button" class="modal-close">&times;</button>
+        </div>
+        <div class="tune-row is-cars">
+          <span>Car Model</span>
+          <div id="car-chips" class="car-chips"></div>
+        </div>
+        <div class="tune-row">
+          <span>Response Curve</span>
+          <button id="btn-analog" type="button" class="tune-toggle is-active">Analog (0-255)</button>
+        </div>
+        <div class="tune-row">
+          <span>Throttle Cap</span>
+          <button id="btn-cap" type="button" class="tune-toggle is-active">100%</button>
+        </div>
+        <div class="tune-row">
+          <span>Invert Throttle</span>
+          <button id="btn-inv-thr" type="button" class="tune-toggle">Normal</button>
+        </div>
+        <div class="tune-row">
+          <span>Invert Steering</span>
+          <button id="btn-inv-str" type="button" class="tune-toggle">Normal</button>
+        </div>
+        <div class="tune-foot">
+          <button id="btn-reset-tune" type="button" class="modal-btn">Reset</button>
+          <button id="btn-done-tune" type="button" class="modal-btn is-primary">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-App Privacy & Help Screen -->
+    <div id="screen-privacy" class="priv-overlay is-hidden">
+      <div class="priv-head">
+        <button id="btn-priv-back" type="button" class="modal-btn priv-back">&larr; Back</button>
+        <span class="priv-title">Help &amp; Privacy</span>
+      </div>
+      <div class="priv-scroll">
+        <div class="priv-card">
+          <div class="priv-h">Controls &amp; Lights</div>
+          <p class="priv-p">Slide the Throttle pad forward or back and Steer left or right to drive. Tap <strong>Mode: Stick / Gyro</strong> for forward &amp; reverse pedals with phone tilt steering. Tap <strong>Lights</strong> to cycle: All On &rarr; Blink Strobe &rarr; Tail Only &rarr; Head Only &rarr; Off. Reversing brightens the tail lights automatically.</p>
+          <div class="priv-h">Privacy &amp; Bluetooth Permissions</div>
+          <p class="priv-p">Micro Drift operates completely offline and collects zero personal data, analytics, or crash logs. Bluetooth permissions are used strictly to connect directly to compatible BLE RC cars. On Android 12+, scanning uses the <code>neverForLocation</code> flag with no GPS prompt. On Android 11 or older, Android requires Fine Location permission solely for Bluetooth LE discovery—location data is never read, stored, or shared.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Dialog -->
+    <div id="modal-confirm" class="modal-mask is-hidden">
+      <div class="modal-card confirm-card">
+        <div id="confirm-title" class="modal-head">Confirm</div>
+        <p id="confirm-msg" class="confirm-msg"></p>
+        <div class="tune-foot">
+          <button id="btn-confirm-cancel" type="button" class="modal-btn">Cancel</button>
+          <button id="btn-confirm-ok" type="button" class="modal-btn is-primary">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-box" class="toast-box is-hidden"></div>
+  </div>
+  <script src="cockpit.js"></script>
+</body>
+</html>
